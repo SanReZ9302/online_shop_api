@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Online Shop Demo</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+<header>
+  <h1>Online Shop</h1>
+  <a href="cart.html">Cart</a>
+</header>
+
+<h2>Product List</h2>
+
+<div class="actions">
+  <button onclick="fetchPartnerA()">Fetch Partner A</button>
+  <button onclick="fetchPartnerB()">Fetch Partner B</button>
+</div>
+
+<div class="products" id="products"></div>
+
+<script>
+function fetchPartnerA() {
+  fetch("../api-requestor/fetch_products.php")
+    .then(res => res.json())
+    .then(() => loadProducts());
+}
+
+function fetchPartnerB() {
+  fetch("../api-requestor/fetch_products_partner_b.php")
+    .then(res => res.json())
+    .then(() => loadProducts());
+}
+
+function loadProducts() {
+  fetch("load_product.php")
+    .then(res => res.json())
+    .then(data => {
+      const container = document.getElementById("products");
+      container.innerHTML = "";
+
+      if (!data || data.length === 0) {
+        container.innerHTML = "<p>No products available</p>";
+        return;
+      }
+
+      data.forEach(p => {
+        container.innerHTML += `
+          <div class="card">
+            <h3>${p.name}</h3>
+            <p>Rp ${Number(p.price).toLocaleString()}</p>
+            <button onclick="addToCart(${p.id})">Add</button>
+          </div>
+        `;
+      });
+    });
+}
+
+function addToCart(id) {
+  fetch("../api-requestor/cart_add.php", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body: "product_id=" + id + "&quantity=1"
+  })
+  .then(() => alert("Added to cart"));
+}
+
+// initial load
+loadProducts();
+</script>
+
+</body>
+</html>

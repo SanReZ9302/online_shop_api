@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Your Cart</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+<header>
+    <h1>Your Cart</h1>
+    <a href="index.html">Back</a>
+</header>
+
+<h2>Cart Items</h2>
+
+<div id="cart"></div>
+
+<button onclick="checkout()">Checkout</button>
+
+<script>
+fetch("load_cart.php")
+  .then(res => res.json())
+  .then(data => {
+    const cartDiv = document.getElementById("cart");
+    let html = "";
+    let total = 0;
+
+    if (!data || data.length === 0) {
+      cartDiv.innerHTML = "<p>Cart is empty</p>";
+      return;
+    }
+
+    data.forEach(item => {
+      let subtotal = item.price * item.quantity;
+      total += subtotal;
+
+      html += `
+        <div class="cart-item">
+          <strong>${item.name}</strong><br>
+          Qty: ${item.quantity}<br>
+          Subtotal: Rp ${subtotal.toLocaleString()}
+          <br>
+          <button onclick="removeFromCart(${item.product_id})">
+            Remove
+          </button>
+        </div>
+        <hr>
+      `;
+    });
+
+    html += `<h3>Total: Rp ${total.toLocaleString()}</h3>`;
+    cartDiv.innerHTML = html;
+  });
+
+function removeFromCart(id) {
+  fetch("../api-requestor/cart_remove.php", {
+    method: "POST",
+    headers: {"Content-Type": "application/x-www-form-urlencoded"},
+    body: "product_id=" + id
+  })
+  .then(() => location.reload());
+}
+
+function checkout() {
+  fetch("../api-requestor/checkout.php", {
+    method: "POST"
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.status === "success") {
+      alert("Checkout successful!\nTotal: Rp " +
+        Number(data.total).toLocaleString());
+      location.reload();
+    } else {
+      alert(data.error);
+    }
+  });
+}
+</script>
+
+</body>
+</html>
